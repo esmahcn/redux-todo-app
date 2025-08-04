@@ -5,20 +5,27 @@ import { toggleTask, editTask } from "../redux/todoSlice";
 export default function Task({ task }) {
   const dispatch = useDispatch();
   const [isEditing, setIsEditing] = useState(false);
-  const [desc, setDesc] = useState(task.description);
+  const [description, setDescription] = useState(task.description);
 
   function handleToggle() {
     dispatch(toggleTask(task.id));
   }
 
   function handleSave() {
-    if (desc.trim() === "") return;
-    dispatch(editTask({ id: task.id, description: desc.trim() }));
+    if (description.trim().length < 1) {
+      alert("Description cannot be empty");
+      return;
+    }
+    dispatch(editTask({ id: task.id, description }));
     setIsEditing(false);
   }
 
   return (
-    <div className="flex items-center justify-between bg-white p-3 rounded shadow">
+    <div
+      className={`p-3 rounded border flex items-center justify-between ${
+        task.isDone ? "bg-green-100 border-green-400" : "bg-white border-gray-300"
+      }`}
+    >
       <div className="flex items-center gap-3">
         <input
           type="checkbox"
@@ -29,34 +36,39 @@ export default function Task({ task }) {
         {isEditing ? (
           <input
             type="text"
-            value={desc}
-            onChange={(e) => setDesc(e.target.value)}
-            className="border-b border-gray-400 focus:outline-none"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="border rounded px-2 py-1"
           />
         ) : (
-          <span className={`select-none ${task.isDone ? "line-through text-gray-500" : ""}`}>
+          <span
+            className={`select-none ${task.isDone ? "line-through text-gray-500" : ""}`}
+            onDoubleClick={() => setIsEditing(true)}
+          >
             {task.description}
           </span>
         )}
       </div>
 
-      <div>
-        {isEditing ? (
+      {isEditing && (
+        <div className="flex gap-2">
           <button
             onClick={handleSave}
-            className="text-green-600 hover:underline mr-2"
+            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
           >
             Save
           </button>
-        ) : (
           <button
-            onClick={() => setIsEditing(true)}
-            className="text-blue-600 hover:underline mr-2"
+            onClick={() => {
+              setDescription(task.description);
+              setIsEditing(false);
+            }}
+            className="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400"
           >
-            Edit
+            Cancel
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

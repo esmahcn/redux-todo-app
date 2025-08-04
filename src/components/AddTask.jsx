@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { addTask } from "../redux/todoSlice";
 
-function AddTask() {
+export default function AddTask() {
   const dispatch = useDispatch();
   const [description, setDescription] = useState("");
 
@@ -13,10 +14,10 @@ function AddTask() {
 
   return (
     <form onSubmit={handleAdd}>
-      <input 
-        value={description} 
-        onChange={e => setDescription(e.target.value)} 
-        placeholder="Add new task" 
+      <input
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        placeholder="Add new task"
       />
       <button type="submit">Add</button>
     </form>

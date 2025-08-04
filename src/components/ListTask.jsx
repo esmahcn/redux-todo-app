@@ -3,23 +3,24 @@ import { useSelector } from "react-redux";
 import Task from "./Task";
 
 export default function ListTask() {
-  // نجيب المهام من الريدوكس ستور
-  const tasks = useSelector((state) => state.todos.tasks);
-  const filter = useSelector((state) => state.todos.filter); // لو تضيف فلتر لاحقًا
-
-  // طبق الفلترة لو حابب
-  const filteredTasks = tasks.filter((task) => {
-    if (filter === "done") return task.isDone === true;
-    if (filter === "notdone") return task.isDone === false;
-    return true;
+  const tasks = useSelector((state) => {
+    switch (state.todos.filter) {
+      case "done":
+        return state.todos.tasks.filter((t) => t.isDone);
+      case "notdone":
+        return state.todos.tasks.filter((t) => !t.isDone);
+      default:
+        return state.todos.tasks;
+    }
   });
 
-  if (filteredTasks.length === 0)
-    return <p className="text-center text-gray-500 mt-4">No tasks found.</p>;
+  if (tasks.length === 0) {
+    return <p className="text-center mt-6 text-gray-500">No tasks found.</p>;
+  }
 
   return (
-    <div className="space-y-2">
-      {filteredTasks.map((task) => (
+    <div className="space-y-2 mt-4">
+      {tasks.map((task) => (
         <Task key={task.id} task={task} />
       ))}
     </div>
